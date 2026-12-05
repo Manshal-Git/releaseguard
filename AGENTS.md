@@ -27,6 +27,8 @@ Use Go's `testing` package with `*_test.go` files and `TestXxx` functions. Cover
 
 Use short, imperative commit subjects such as `Add offline permission demo`. In pull requests, name the checkpoint and phase, summarize behavior and coverage limits, include verification commands and results, and link the issue or evidence note when available. Include sample CLI output when it helps reviewers verify a change. Use synthetic or public fixtures and sanitize published evidence.
 
-Work through one lifecycle phase within one checkpoint at a time. Verify that `checkpoint-checks` passed on the current PR head before merging into `main`. The current private repository plan cannot enforce that merge gate.
+Use the [checkpoint workflow](CHECKPOINT_WORKFLOW.md) and its evidence template. Work through one lifecycle phase within one checkpoint at a time. Verify that `checkpoint-checks` passed on the current PR head before merging into `main`. The current private repository plan cannot enforce that merge gate.
+
+Use the repository skill [`$releaseguard-checkpoint`](.agents/skills/releaseguard-checkpoint/SKILL.md) to start, resume, or check the status of a checkpoint phase.
 
 Follow [the release convention](releases/README.md) for versioned notes and evidence. A merged release PR triggers verification of the exact merge commit before publishing. See [CI and releases](.github/README.md) for retry instructions.

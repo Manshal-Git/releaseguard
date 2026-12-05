@@ -13,8 +13,8 @@ Release notes use the heading `# <tag> — <checkpoint title>`, followed by **Ch
 
 ## Ship handoff
 
-Include the finalized release note and checkpoint evidence in the revision being tagged. Confirm the command and exit-code examples, then build and run them from a clean checkout of the tag. Use `releases/<tag>.md` as the release body when publishing the release. Record the actual tag and release links in the evidence index.
+Include one new versioned release note and the matching checkpoint evidence in the PR. Confirm the command and exit-code examples and verify that PR checks passed on the current head. A merge into `main` triggers verification of the exact merge commit. When verification passes, the workflow tags that commit and uses `releases/<tag>.md` as the release body. Confirm the tag and release after publishing.
 
 ## CI/CD handoff
 
-For a release run, resolve the exact tag, verify that `releases/<tag>.md` and `evidence/<tag>.md` exist at that revision, and build and test that revision. For checkpoint 1, run the Go suite and execute the compiled demo under both policies. Assert exit `0` with an allow warning and exit `1` with a block. Check that both runs report the added `CAMERA` permission. Link the passing run in the evidence index. A workflow added after the tag can run from the automation branch and explicitly check out the shipped tag.
+Keep shipped checkpoint tests in CI and add smoke coverage for new release behavior before merging. Follow the [CI guide](../.github/README.md) to retry a failed release against the same merge commit. Link the verified commit, tag, release, and passing run in the [evidence index](../evidence/INDEX.md). The [checkpoint workflow](../CHECKPOINT_WORKFLOW.md) defines the full lifecycle.

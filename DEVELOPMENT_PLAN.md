@@ -40,6 +40,8 @@ Proposed defaults for owner review before freezing the interface: permission add
 
 ## Lifecycle and evidence for every checkpoint
 
+Use the [checkpoint workflow](CHECKPOINT_WORKFLOW.md) for phase completion criteria, release handoff, and the evidence template.
+
 1. Understand the maintainer’s question using one concrete fixture or workflow.
 2. Plan supported inputs, expected verdicts and exclusions before coding.
 3. Build the smallest end-to-end change using the normal CLI entry point.
