@@ -36,7 +36,7 @@ Acceptance cases: download, unpack and run the demo on each target. On Linux run
 
 Use Cobra for commands, flags and help, with Go's standard testing package. Keep the CLI thin. A snapshot reader exposes relative file paths and bytes from embedded fixtures or a local Git commit. Android inspectors emit findings and per-rule coverage independently of policy. One evaluator computes the verdict consumed by both reporters. Stable ordering and repository-relative paths keep output reproducible. Add YAML parsing when external policies arrive in checkpoint 2.
 
-Proposed defaults for owner review before freezing the interface: permission additions warn and new required-locale translation gaps block. Optional unverified checks remain visible. Use not_applicable only when the configured scope establishes why a check does not apply. Proposed exit codes are 0 for allow, 1 for block, and 2 for invocation, configuration or tool errors. The exit code for manual review and policy options for incomplete evidence beyond the demo remain open. A policy example and expected outcomes for each status should accompany the first review.
+Proposed defaults for owner review before freezing the interface: permission additions warn and new required-locale translation gaps block. Optional unverified checks remain visible. Use not_applicable only when the configured scope establishes why a check does not apply. Proposed exit codes are 0 for allow, 1 for block, and 2 for invocation, configuration or tool errors. The checkpoint 1 demo uses exit code 3 for manual review. Policy options and the CI contract beyond the demo remain open. A policy example and expected outcomes for each status should accompany the first review.
 
 ## Lifecycle and evidence for every checkpoint
 
