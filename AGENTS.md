@@ -13,7 +13,7 @@ Run these commands from the repository root with the Go version specified in `go
 - `go fmt ./...` formats Go packages using standard Go indentation.
 - `go test ./...` runs package checks and any checkpoint tests.
 - `go build -o /tmp/arg ./cmd/arg` builds a local binary.
-- `/tmp/arg --help` checks that the CLI runs and prints help. Use `/tmp/arg demo` once checkpoint 1 adds the demo.
+- `/tmp/arg demo` runs the bundled permission demo. Add `--policy strict` to exercise the blocking outcome.
 
 ## Coding Conventions
 
@@ -27,4 +27,6 @@ Use Go's `testing` package with `*_test.go` files and `TestXxx` functions. Cover
 
 Use short, imperative commit subjects such as `Add offline permission demo`. In pull requests, name the checkpoint and phase, summarize behavior and coverage limits, include verification commands and results, and link the issue or evidence note when available. Include sample CLI output when it helps reviewers verify a change. Use synthetic or public fixtures and sanitize published evidence.
 
-Work through one lifecycle phase within one checkpoint at a time. Record verification as each phase finishes, and complete the checkpoint before starting the next.
+Work through one lifecycle phase within one checkpoint at a time. Verify that `checkpoint-checks` passed on the current PR head before merging into `main`. The current private repository plan cannot enforce that merge gate.
+
+Follow [the release convention](releases/README.md) for versioned notes and evidence. A merged release PR triggers verification of the exact merge commit before publishing. See [CI and releases](.github/README.md) for retry instructions.

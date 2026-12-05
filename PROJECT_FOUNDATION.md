@@ -105,8 +105,8 @@ These are proposals, not settled requirements. Codex should research or prototyp
 | D05 | Policy schema, default severity, missing-evidence behavior, exit codes | Report unverified coverage and explain the reason. | Checkpoint 1 approved: missing or unverifiable evidence requires manual review (demo exit code `3`). The maintainer validates the evidence and decides whether to proceed. Broader policy and exit codes are TBD. |
 | D06 | Baseline selection and scan semantics | Explicit Git refs; define working-tree behavior separately | TBD |
 | D07 | External report integration and evidence freshness | Android Lint XML first; define provenance/freshness checks | TBD |
-| D08 | Release platforms and CI scope | macOS, Linux, Windows where tested; GitHub Actions | TBD |
-| D09 | Product name availability and repository ownership | ReleaseGuard (working name) | TBD |
+| D08 | Release platforms and CI scope | macOS arm64 and Linux amd64. GitHub Actions for PR checks and releases. | Checkpoint 1 verified the demo on macOS arm64 and in Linux CI. Downloadable binaries remain in checkpoint 4. |
+| D09 | Product name availability and repository ownership | ReleaseGuard (working name) | Private repository established as `Manshal-Git/releaseguard`. Public publication remains a separate decision. |
 | D10 | Success targets and final must/should prioritization | Section 5 targets; adjust after validation | TBD |
 
 ### Add a decision (copy this template)

@@ -8,7 +8,7 @@ Budget 6.5 developer-days plus 1.5 days for fixes and release verification. Esti
 
 ### 1. Offline permission demo · v0.1.0 · 1.5 days
 
-See the [checkpoint 1 plan](evidence/v0.1.0.md) for the fixture, acceptance matrix, and phase deliverables.
+**Complete.** [v0.1.0](https://github.com/Manshal-Git/releaseguard/releases/tag/v0.1.0) shipped privately from merge commit `eb6f1cb`. The [checkpoint 1 record](evidence/v0.1.0.md) and [evidence index](evidence/INDEX.md) link the phase results, tag, and successful release workflow.
 
 Start after plan review. Embed two synthetic snapshots. Read the selected module’s src/main/AndroidManifest.xml, compare literal uses-permission names, evaluate an embedded policy and print the evidence and verdict through arg demo. Identify the inspected source path and the limitation around merged manifests.
 
@@ -16,7 +16,7 @@ Acceptance cases: identical permission sets allow, reordered declarations allow,
 
 ### 2. Compare local releases · v0.2.0 · 2 days
 
-Depends on checkpoint 1 and owner agreement on the policy contract below. Add arg compare with explicit base, head, module and policy inputs. Resolve both revisions once, read local Git objects and send them through the same inspector as the demo. Add strict config validation and versioned JSON with resolved commits, module, rule IDs, coverage, evidence and verdict.
+**Next checkpoint.** The checkpoint 1 dependency is complete. Settle the policy contract below before implementing `arg compare`. Add explicit base, head, module and policy inputs. Resolve both revisions once, read local Git objects and send them through the same inspector as the demo. Add strict config validation and versioned JSON with resolved commits, module, rule IDs, coverage, evidence and verdict.
 
 Acceptance cases: dirty and untracked edits have no effect, repeated runs yield identical JSON, unknown refs and invalid config produce actionable errors, missing local objects never trigger a fetch. Confirm HEAD, index and files are unchanged and project build scripts never run. Review policy selection in CI and missing-object handling. Document exit codes and automate tests using a temporary Git repository plus all checkpoint 1 cases.
 
@@ -50,6 +50,8 @@ Proposed defaults for owner review before freezing the interface: permission add
 8. Automate the recurring verification described for that checkpoint. Run it against the shipped revision and link the result.
 
 Maintain one evidence/INDEX.md row per tag and one short checkpoint note linking the eight stages to actual commits, tests, review, docs, tag and CI run. Record date, task, capability, actual model and reasoning effort (unknown if unavailable), selection rationale, outcome and verification. Use higher reasoning for policy edge cases and fresh review, a fast coding model for fixture and CLI iteration, and shell execution for repeatable evidence. Sanitize published excerpts.
+
+Checkpoint 1 set up CI before Ship so the first release could use it. Reuse the [release convention](releases/README.md) and existing workflows for later checkpoints. Verify the latest PR check manually while GitHub branch protection is unavailable on the current private repository plan. The release workflow separately requires green PR CI and verifies the exact merge commit before publishing.
 
 ## Owner decisions and schedule controls
 
