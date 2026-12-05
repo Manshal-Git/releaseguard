@@ -102,7 +102,7 @@ These are proposals, not settled requirements. Codex should research or prototyp
 | D02 | CLI/config/report stack | Cobra for commands and flags. YAML for external policies. | Cobra approved for checkpoint 1. |
 | D03 | License | MIT | TBD |
 | D04 | Exact inspector set and supported Android layouts/variants | Small source-based subset; explicit limitations | TBD |
-| D05 | Policy schema, default severity, missing-evidence behavior, exit codes | Report unverified coverage and explain the reason. | Checkpoint 1 approved: missing or unverifiable evidence requires manual review. The maintainer validates the evidence and decides whether to proceed. Broader policy and exit codes are TBD. |
+| D05 | Policy schema, default severity, missing-evidence behavior, exit codes | Report unverified coverage and explain the reason. | Checkpoint 1 approved: missing or unverifiable evidence requires manual review (demo exit code `3`). The maintainer validates the evidence and decides whether to proceed. Broader policy and exit codes are TBD. |
 | D06 | Baseline selection and scan semantics | Explicit Git refs; define working-tree behavior separately | TBD |
 | D07 | External report integration and evidence freshness | Android Lint XML first; define provenance/freshness checks | TBD |
 | D08 | Release platforms and CI scope | macOS, Linux, Windows where tested; GitHub Actions | TBD |
