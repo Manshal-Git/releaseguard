@@ -1,0 +1,13 @@
+name: Verify checkpoint
+description: Run Go checks and smoke-test the standalone permission demo
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+        cache-dependency-path: go.sum
+    - name: Test, vet, and smoke-test
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/verify.sh"
