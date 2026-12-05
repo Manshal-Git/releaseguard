@@ -1,0 +1,93 @@
+name: Checkpoint release
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  checks: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  verify:
+    if: github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - name: Find checkpoint release note
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" \
+            --jq '.[] | select(.status == "added") | .filename')
+          mapfile -t notes < <(grep -Ex 'releases/v[0-9]+\.[0-9]+\.[0-9]+\.md' <<< "$changed")
+          if (("${#notes[@]}" == 0)); then
+            exit 0
+          fi
+          if (("${#notes[@]}" != 1)); then
+            echo "::error::A release PR must add exactly one versioned release note."
+            exit 1
+          fi
+          tag=${notes[0]#releases/}
+          tag=${tag%.md}
+          test -s "releases/$tag.md"
+          test -s "evidence/$tag.md"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Require green PR checks
+        if: steps.release.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh pr checks "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json name,state,workflow |
+            jq -e 'any(.[]; .name == "checkpoint-checks" and .workflow == "Checkpoint PR" and .state == "SUCCESS")'
+      - if: steps.release.outputs.tag != ''
+        uses: ./.github/actions/checkpoint-checks
+
+  publish:
+    needs: verify
+    if: needs.verify.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: checkpoint-release-${{ needs.verify.outputs.tag }}
+      cancel-in-progress: false
+    env:
+      RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+      RELEASE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish release from the verified commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            test "$(git rev-parse "$RELEASE_TAG^{commit}")" = "$RELEASE_SHA"
+            if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null; then
+              exit 0
+            fi
+          fi
+          note="releases/$RELEASE_TAG.md"
+          title=$(head -n 1 "$note")
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --target "$RELEASE_SHA" --title "${title#\# }" --notes-file "$note"
