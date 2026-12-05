@@ -4,28 +4,51 @@ on:
   pull_request:
     branches: [main]
     types: [closed]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Merged release pull request number
+        required: true
+        type: string
 
 permissions:
-  checks: read
+  actions: read
   contents: read
   pull-requests: read
 
 jobs:
   verify:
-    if: github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.release.outputs.tag }}
+      sha: ${{ steps.pr.outputs.sha }}
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request }}
     steps:
+      - name: Resolve the merged revision
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          jq -e --arg repo "$GITHUB_REPOSITORY" \
+            '.merged and .base.ref == "main" and .head.repo.full_name == $repo' <<< "$pr" > /dev/null
+          echo "sha=$(jq -er '.merge_commit_sha' <<< "$pr")" >> "$GITHUB_OUTPUT"
+          echo "head=$(jq -er '.head.sha' <<< "$pr")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ steps.pr.outputs.sha }}
           persist-credentials: false
       - name: Find checkpoint release note
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         shell: bash
         run: |
           set -euo pipefail
@@ -48,12 +71,12 @@ jobs:
         if: steps.release.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ steps.pr.outputs.head }}
         shell: bash
         run: |
           set -euo pipefail
-          gh pr checks "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json name,state,workflow |
-            jq -e 'any(.[]; .name == "checkpoint-checks" and .workflow == "Checkpoint PR" and .state == "SUCCESS")'
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checkpoint-pr.yml/runs?event=pull_request&head_sha=$PR_HEAD&per_page=1" |
+            jq -e '.workflow_runs[0].conclusion == "success"'
       - if: steps.release.outputs.tag != ''
         uses: ./.github/actions/checkpoint-checks
 
@@ -68,11 +91,11 @@ jobs:
       cancel-in-progress: false
     env:
       RELEASE_TAG: ${{ needs.verify.outputs.tag }}
-      RELEASE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      RELEASE_SHA: ${{ needs.verify.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ needs.verify.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Publish release from the verified commit
