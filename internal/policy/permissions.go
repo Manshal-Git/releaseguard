@@ -23,3 +23,14 @@ func EvaluatePermissions(comparison manifest.Comparison, strict bool) Verdict {
 		return Warn
 	}
 }
+
+func (verdict Verdict) ExitCode() int {
+	switch verdict {
+	case Block:
+		return 1
+	case Review:
+		return 3
+	default:
+		return 0
+	}
+}

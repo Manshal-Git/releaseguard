@@ -22,6 +22,7 @@ func run() int {
 	}
 	exitCode := 0
 	command.AddCommand(newDemoCommand(&exitCode, embeddedSnapshot("baseline"), embeddedSnapshot("candidate")))
+	command.AddCommand(newCompareCommand(&exitCode))
 	if err := command.Execute(); err != nil {
 		return 2
 	}
