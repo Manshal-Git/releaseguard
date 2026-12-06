@@ -1,34 +1,59 @@
 # Android Release Guard
 
-`arg` is a release-check CLI for Android maintainers. Checkpoint 1 ships a source-manifest permission demo with two synthetic snapshots embedded in the binary.
+`arg` compares Android releases locally. It reports added permissions in a module's main source manifest and evaluates them against a release policy.
 
-## Run the demo
+## Build and run the demo
 
-Install Go 1.27.1 or newer. The first build may download Go modules. From the repository root, run:
+Install Go 1.27.1 or newer. The first build may download Go modules. Build from the ReleaseGuard checkout:
 
 ```sh
-go build -o /tmp/arg ./cmd/arg
-/tmp/arg demo
-/tmp/arg demo --policy strict
+arg_bin="$(mktemp -d)/arg"
+go build -o "$arg_bin" ./cmd/arg
+"$arg_bin" demo
+"$arg_bin" demo --policy strict
 ```
 
-Both policies report verified coverage for `app/src/main/AndroidManifest.xml` and one added permission, `android.permission.CAMERA`. The default starter policy reports **Allow with warning**. The strict policy reports **Block**. Once built, the demo runs without Go, Git, an Android SDK, or network access.
+Both demo runs report verified coverage and one added permission, `android.permission.CAMERA`. The starter policy allows with a warning. The strict policy blocks. Once built, the demo runs without Go, Git, an Android SDK, or network access.
 
-| Exit | Demo outcome |
+## Compare two local commits
+
+Run from the Android repository root with Git that supports `--no-lazy-fetch`. Both revisions and their required objects must be available locally. Pass the module directory relative to the repository root, or use `.` for the root module.
+
+Create a policy file with exactly these two fields. Use `starter` to warn on permission additions or `strict` to block them.
+
+```yaml
+version: 1
+profile: strict
+```
+
+With local refs named `stable` and `candidate` and a policy saved as `release-policy.yml`, run:
+
+```sh
+"$arg_bin" compare --base stable --head candidate --module app --policy release-policy.yml
+"$arg_bin" compare --base stable --head candidate --module app --policy release-policy.yml --format json
+```
+
+The default text report and JSON output show the resolved commits, selected policy, findings, coverage, and verdict. JSON schema version 1 includes stable rule IDs, repository-relative evidence paths, and the policy file's SHA-256. Repeating the comparison with the same commits and policy bytes produces byte-identical JSON. Project files are read from Git objects, so staged, unstaged, and untracked changes to those files have no effect.
+
+For a release gate, let a trusted CI workflow select the baseline commit and materialize its approved policy into a runner-owned file outside the candidate checkout. Pass that file explicitly via `--policy`. Treat candidate-selected policies as advisory previews. If the trusted policy is unavailable, fail the release job.
+
+## Exit codes
+
+| Exit | Outcome |
 |---|---|
 | `0` | Allow, including allow with warning |
 | `1` | Block under the selected policy |
-| `2` | Invocation or tool error |
-| `3` | Manual review required |
+| `2` | Invocation, configuration, or tool error |
+| `3` | Manual review required under either profile |
 
-For missing, malformed, or unsupported evidence, the report identifies the affected snapshot, source path, and reason. Validate that evidence before deciding whether to proceed.
+Completed comparisons write reports to stdout, including blocks and manual-review outcomes. A missing or unusable manifest produces unverified coverage and identifies the affected revision, source path, and reason. Unavailable Git objects and invalid configuration produce diagnostics on stderr with empty stdout. Git reads stay local. The CLI does not run Android build scripts.
 
 ## Coverage
 
-The demo compares literal `uses-permission` names in the bundled main source manifests. Merged manifests, contributions from libraries and variants, changes to attributes such as `maxSdkVersion`, and runtime permission behavior are outside its scope.
+The check compares literal `uses-permission` names in the main source manifest. It reports additions only. Merged manifests, library and variant contributions, permission attribute changes such as `maxSdkVersion`, runtime behavior, and translations are outside its scope.
 
 ## Checkpoint releases
 
-- [v0.1.0 release notes](releases/v0.1.0.md)
-- [Checkpoint 1 verification evidence](evidence/v0.1.0.md)
+- [v0.2.0 release notes](releases/v0.2.0.md) and [checkpoint 2 evidence](evidence/v0.2.0.md)
+- [v0.1.0 release notes](releases/v0.1.0.md) and [checkpoint 1 evidence](evidence/v0.1.0.md)
 - [Release documentation convention](releases/README.md)
