@@ -16,7 +16,7 @@ Acceptance cases: identical permission sets allow, reordered declarations allow,
 
 ### 2. Compare local releases · v0.2.0 · 2 days
 
-**Next checkpoint.** The checkpoint 1 dependency is complete. Settle the policy contract below before implementing `arg compare`. Add explicit base, head, module and policy inputs. Resolve both revisions once, read local Git objects and send them through the same inspector as the demo. Add strict config validation and versioned JSON with resolved commits, module, rule IDs, coverage, evidence and verdict.
+**Complete.** [v0.2.0](https://github.com/Manshal-Git/releaseguard/releases/tag/v0.2.0) shipped privately from merge commit `10cab10`. The [checkpoint 2 record](evidence/v0.2.0.md) links the verified release and acceptance results. `arg compare` takes explicit base, head, module and policy inputs. It resolves both revisions once, inspects local Git objects with the demo inspector, validates the policy, and emits versioned JSON with resolved commits, module, rule IDs, coverage, evidence and verdict.
 
 Acceptance cases: dirty and untracked edits have no effect, repeated runs yield identical JSON, unknown refs and invalid config produce actionable errors, missing local objects never trigger a fetch. Confirm HEAD, index and files are unchanged and project build scripts never run. Review policy selection in CI and missing-object handling. Document exit codes and automate tests using a temporary Git repository plus all checkpoint 1 cases.
 
