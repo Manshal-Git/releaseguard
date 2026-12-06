@@ -3,3 +3,4 @@
 | Tag | Checkpoint | Source revision | Release notes | Evidence | Release CI |
 |---|---|---|---|---|---|
 | [v0.1.0](https://github.com/Manshal-Git/releaseguard/releases/tag/v0.1.0) | Offline permission demo | `eb6f1cb` | [Notes](../releases/v0.1.0.md) | [Checkpoint 1](v0.1.0.md) | [Verification and publishing passed](https://github.com/Manshal-Git/releaseguard/actions/runs/47510878965) |
+| [v0.2.0](https://github.com/Manshal-Git/releaseguard/releases/tag/v0.2.0) | Compare local releases | [`10cab10`](https://github.com/Manshal-Git/releaseguard/commit/10cab109a94a696e597c0889016e997bedf5bf0e) | [Notes](../releases/v0.2.0.md) | [Checkpoint 2](v0.2.0.md) | [Verification and publishing passed](https://github.com/Manshal-Git/releaseguard/actions/runs/47650127748) |
