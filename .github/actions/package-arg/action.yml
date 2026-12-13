@@ -23,3 +23,9 @@ runs:
         set -euo pipefail
         archive=$(python3 scripts/package-arg.py "$RELEASE_TAG" "$TARGET" dist)
         bash scripts/smoke-archive.sh "$archive" "$TARGET"
+    - name: Verify the Linux release gate example
+      if: inputs.target == 'linux_amd64'
+      shell: bash
+      env:
+        RELEASE_TAG: ${{ inputs.tag }}
+      run: python3 scripts/tests/check-gate.py "dist/arg_${RELEASE_TAG}_linux_amd64.tar.gz"
