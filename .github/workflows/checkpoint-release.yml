@@ -25,6 +25,7 @@ jobs:
     outputs:
       tag: ${{ steps.release.outputs.tag }}
       sha: ${{ steps.pr.outputs.sha }}
+      package: ${{ steps.release.outputs.package }}
     env:
       PR_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request }}
     steps:
@@ -67,6 +68,10 @@ jobs:
           test -s "releases/$tag.md"
           test -s "evidence/$tag.md"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          case "$tag" in
+            v0.1.0|v0.2.0|v0.3.0) echo "package=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "package=true" >> "$GITHUB_OUTPUT" ;;
+          esac
       - name: Require green PR checks
         if: steps.release.outputs.tag != ''
         env:
@@ -80,9 +85,38 @@ jobs:
       - if: steps.release.outputs.tag != ''
         uses: ./.github/actions/checkpoint-checks
 
-  publish:
+  package:
     needs: verify
-    if: needs.verify.outputs.tag != ''
+    if: needs.verify.outputs.package == 'true'
+    strategy:
+      matrix:
+        include:
+          - runner: macos-15
+            target: darwin_arm64
+          - runner: ubuntu-latest
+            target: linux_amd64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify.outputs.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/package-arg
+        with:
+          tag: ${{ needs.verify.outputs.tag }}
+          target: ${{ matrix.target }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arg-${{ matrix.target }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: [verify, package]
+    if: >-
+      ${{ !cancelled() && needs.verify.result == 'success' && needs.verify.outputs.tag != '' &&
+      (needs.verify.outputs.package == 'false' || needs.package.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -98,7 +132,20 @@ jobs:
           ref: ${{ needs.verify.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Publish release from the verified commit
+      - uses: actions/download-artifact@v8
+        if: needs.verify.outputs.package == 'true'
+        with:
+          pattern: arg-*
+          merge-multiple: true
+          path: dist
+      - name: Publish verified archives
+        if: needs.verify.outputs.package == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: bash scripts/publish-archives.sh dist
+      - name: Publish release notes from the verified commit
+        if: needs.verify.outputs.package == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

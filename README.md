@@ -2,6 +2,37 @@
 
 `arg` compares Android releases locally. It reports permissions added to a module's main source manifest and newly missing translations in required locales. The release policy determines the verdict.
 
+## Install a release
+
+Download the archive and `SHA256SUMS` from the [v0.4.0 release](https://github.com/Manshal-Git/releaseguard/releases/tag/v0.4.0). Choose the archive for your platform, verify it, and unpack it into a fresh directory. Run these commands from the download directory.
+
+```sh
+(
+  set -eu
+  case "$(uname -s):$(uname -m)" in
+    Darwin:arm64) target=darwin_arm64 ;;
+    Linux:x86_64) target=linux_amd64 ;;
+    *) echo "Unsupported platform" >&2; exit 1 ;;
+  esac
+  archive="arg_v0.4.0_${target}.tar.gz"
+  expected=$(awk -v name="$archive" '$2 == name {print $1}' SHA256SUMS)
+  if [ "$target" = darwin_arm64 ]; then
+    actual=$(shasum -a 256 "$archive")
+  else
+    actual=$(sha256sum "$archive")
+  fi
+  test "${actual%% *}" = "$expected" || { echo "Checksum verification failed" >&2; exit 1; }
+  install_dir=$(mktemp -d)
+  tar -xzf "$archive" -C "$install_dir"
+  "$install_dir/arg" demo
+  printf 'Executable and starter policy are in %s\n' "$install_dir"
+)
+```
+
+The demo runs offline and reports a CAMERA permission warning with exit `0`. The archive includes a starter policy you can copy to your Android repository.
+
+For GitHub Actions, copy the [release gate example](examples/release-guard.yml) to `.github/workflows/` in your Android repository. Keep the workflow on the trusted default branch and set the repository variable `ARG_V040_LINUX_AMD64_SHA256` to the reviewed Linux archive digest. Commit `release-policy.yml` on the approved baseline and dispatch the job with the baseline and candidate commit SHAs. Both commits must be reachable in the checkout. The example downloads the public release asset and verifies the pinned digest before extraction.
+
 ## Build and run the demo
 
 Install Go 1.27.1 or newer. The first build may download Go modules. Build from the ReleaseGuard checkout:
@@ -68,6 +99,8 @@ The opt-in translation check compares simple string keys in `values` and the req
 
 ## Checkpoint releases
 
+- [v0.4.0 release notes](releases/v0.4.0.md) and [checkpoint 4 evidence](evidence/v0.4.0.md)
+- [Codex Evidence Pack](evidence/PACK.md)
 - [v0.3.0 release notes](releases/v0.3.0.md) and [checkpoint 3 evidence](evidence/v0.3.0.md)
 - [v0.2.0 release notes](releases/v0.2.0.md) and [checkpoint 2 evidence](evidence/v0.2.0.md)
 - [v0.1.0 release notes](releases/v0.1.0.md) and [checkpoint 1 evidence](evidence/v0.1.0.md)
