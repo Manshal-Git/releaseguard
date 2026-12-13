@@ -99,6 +99,8 @@ The opt-in translation check compares simple string keys in `values` and the req
 
 ## Checkpoint releases
 
+- [v0.4.0 release notes](releases/v0.4.0.md) and [checkpoint 4 evidence](evidence/v0.4.0.md)
+- [Codex Evidence Pack](evidence/PACK.md)
 - [v0.3.0 release notes](releases/v0.3.0.md) and [checkpoint 3 evidence](evidence/v0.3.0.md)
 - [v0.2.0 release notes](releases/v0.2.0.md) and [checkpoint 2 evidence](evidence/v0.2.0.md)
 - [v0.1.0 release notes](releases/v0.1.0.md) and [checkpoint 1 evidence](evidence/v0.1.0.md)
