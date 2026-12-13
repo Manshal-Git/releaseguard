@@ -1,0 +1,25 @@
+name: Package and smoke-test arg
+description: Build and run the release archive on its native platform
+inputs:
+  tag:
+    required: true
+    description: Release version used in the archive filename
+  target:
+    required: true
+    description: Archive platform and architecture
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+        cache-dependency-path: go.sum
+    - name: Package and smoke-test
+      shell: bash
+      env:
+        RELEASE_TAG: ${{ inputs.tag }}
+        TARGET: ${{ inputs.target }}
+      run: |
+        set -euo pipefail
+        archive=$(python3 scripts/package-arg.py "$RELEASE_TAG" "$TARGET" dist)
+        bash scripts/smoke-archive.sh "$archive" "$TARGET"
