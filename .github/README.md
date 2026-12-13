@@ -6,4 +6,4 @@ A merged same-repository PR that adds `releases/vX.Y.Z.md` triggers the release 
 
 To retry after a workflow fix, run **Checkpoint release** from `main` and supply the merged PR number. The retry uses that PR's merge commit and applies the same checks. If the first upload left a matching draft, the publisher verifies completed uploads and fills in missing assets before publishing. A conflicting asset or tag fails the run.
 
-To enforce the merge gate, protect `main` and require the `checkpoint-checks` status from GitHub Actions. Require the branch to be up to date and apply the rule to administrators. GitHub currently rejects protection for this private repository with HTTP 403. Until the account supports private branch protection, verify the PR check before merging.
+To enforce the merge gate, protect `main` and require the `checkpoint-checks` status from GitHub Actions. Require the branch to be up to date and apply the rule to administrators. While there is no enforced rule, verify that the check passed on the current PR head before merging.
