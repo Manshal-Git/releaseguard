@@ -24,28 +24,57 @@ func Resolve(ctx context.Context, revision string) (Git, error) {
 }
 
 func (snapshot Git) ReadFile(ctx context.Context, path string) ([]byte, error) {
-	output, err := runGit(ctx, "ls-tree", "--full-tree", "-z", snapshot.Commit, "--", path)
+	mode, kind, object, err := snapshot.lookup(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	if kind != "blob" || (mode != "100644" && mode != "100755") {
+		return nil, fmt.Errorf("not a regular file")
+	}
+
+	data, err := runGit(ctx, "cat-file", "blob", object)
+	if err != nil {
+		return nil, &ObjectError{snapshot.Commit, path, fmt.Errorf("read blob %s: %w", object, err)}
+	}
+	return data, nil
+}
+
+func (snapshot Git) ReadDir(ctx context.Context, path string) ([]string, error) {
+	_, kind, object, err := snapshot.lookup(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	if kind != "tree" {
+		return nil, fmt.Errorf("not a directory")
+	}
+	output, err := runGit(ctx, "ls-tree", "--name-only", "-z", object)
 	if err != nil {
 		return nil, &ObjectError{snapshot.Commit, path, err}
 	}
+	var names []string
+	for name := range strings.SplitSeq(strings.TrimSuffix(string(output), "\x00"), "\x00") {
+		if name != "" {
+			names = append(names, name)
+		}
+	}
+	return names, nil
+}
+
+func (snapshot Git) lookup(ctx context.Context, path string) (mode, kind, object string, err error) {
+	output, err := runGit(ctx, "ls-tree", "--full-tree", "-z", snapshot.Commit, "--", path)
+	if err != nil {
+		return "", "", "", &ObjectError{snapshot.Commit, path, err}
+	}
 	if len(output) == 0 {
-		return nil, fs.ErrNotExist
+		return "", "", "", fs.ErrNotExist
 	}
 
 	header, entry, ok := strings.Cut(string(output), "\t")
 	fields := strings.Fields(header)
 	if !ok || entry != path+"\x00" || len(fields) != 3 {
-		return nil, &ObjectError{snapshot.Commit, path, fmt.Errorf("unexpected git ls-tree output")}
+		return "", "", "", &ObjectError{snapshot.Commit, path, fmt.Errorf("unexpected git ls-tree output")}
 	}
-	if fields[1] != "blob" || (fields[0] != "100644" && fields[0] != "100755") {
-		return nil, fmt.Errorf("manifest is not a regular file")
-	}
-
-	data, err := runGit(ctx, "cat-file", "blob", fields[2])
-	if err != nil {
-		return nil, &ObjectError{snapshot.Commit, path, fmt.Errorf("read blob %s: %w", fields[2], err)}
-	}
-	return data, nil
+	return fields[0], fields[1], fields[2], nil
 }
 
 type ObjectError struct {

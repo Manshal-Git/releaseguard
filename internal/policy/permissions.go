@@ -1,6 +1,9 @@
 package policy
 
-import "github.com/Manshal-Git/releaseguard/internal/manifest"
+import (
+	"github.com/Manshal-Git/releaseguard/internal/manifest"
+	"github.com/Manshal-Git/releaseguard/internal/translation"
+)
 
 type Verdict string
 
@@ -22,6 +25,19 @@ func EvaluatePermissions(comparison manifest.Comparison, strict bool) Verdict {
 	default:
 		return Warn
 	}
+}
+
+func EvaluateComparison(permissions manifest.Comparison, strict bool, translations []translation.Result) Verdict {
+	verdict := EvaluatePermissions(permissions, strict)
+	for _, result := range translations {
+		if len(result.Issues) != 0 {
+			return Review
+		}
+		if len(result.Findings) != 0 && verdict != Review {
+			verdict = Block
+		}
+	}
+	return verdict
 }
 
 func (verdict Verdict) ExitCode() int {
