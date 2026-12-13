@@ -33,20 +33,28 @@ jobs:
           EXPECTED_SHA256: ${{ vars.ARG_V040_LINUX_AMD64_SHA256 }}
         run: |
           set -euo pipefail
+          fail_setup() {
+            printf '%s\n' "$1" >&2
+            printf '%s (exit 2)\n' "$1" >> "$GITHUB_STEP_SUMMARY"
+            exit 2
+          }
+
           work=$(mktemp -d "$RUNNER_TEMP/arg.XXXXXX")
           for revision in "$BASE" "$CANDIDATE"; do
-            [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
-            test "$(git --no-lazy-fetch rev-parse --verify "$revision^{commit}")" = "$revision"
+            [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || fail_setup "Expected a full commit SHA."
+            test "$(git --no-lazy-fetch rev-parse --verify "$revision^{commit}")" = "$revision" ||
+              fail_setup "Commit $revision is unavailable locally."
           done
-          git --no-lazy-fetch show "$BASE:release-policy.yml" > "$work/trusted.yml"
-          test -s "$work/trusted.yml"
+          git --no-lazy-fetch show "$BASE:release-policy.yml" > "$work/trusted.yml" &&
+            test -s "$work/trusted.yml" || fail_setup "Trusted baseline policy is unavailable."
 
           archive=arg_v0.4.0_linux_amd64.tar.gz
-          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]] || fail_setup "Expected a pinned SHA-256 digest."
           curl --fail --silent --show-error --location \
             "https://github.com/Manshal-Git/releaseguard/releases/download/v0.4.0/$archive" \
-            --output "$work/$archive"
-          (cd "$work" && printf '%s  %s\n' "$EXPECTED_SHA256" "$archive" | sha256sum --check --strict -)
+            --output "$work/$archive" || fail_setup "Release archive could not be downloaded."
+          (cd "$work" && printf '%s  %s\n' "$EXPECTED_SHA256" "$archive" | sha256sum --check --strict -) ||
+            fail_setup "Release archive checksum verification failed."
           mkdir "$work/install"
           tar -xzf "$work/$archive" -C "$work/install"
 

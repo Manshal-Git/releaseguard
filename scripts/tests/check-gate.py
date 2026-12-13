@@ -76,7 +76,7 @@ def matrix(repo, root, shim, archive, digest, gate):
     policy.write_text("not: a valid policy\n")
     invalid_policy = commit()
 
-    def check(name, start, head, expected, checksum=digest, has_summary=True):
+    def check(name, start, head, expected, checksum=digest, setup_error=None):
         runner = root / name
         runner.mkdir()
         summary = runner / "summary"
@@ -87,11 +87,12 @@ def matrix(repo, root, shim, archive, digest, gate):
         ))
         assert run.returncode == expected, (name, run.returncode, run.stdout, run.stderr)
         report = runner / "arg-report.json"
-        if not has_summary:
-            assert not summary.exists() and not report.exists()
+        assert f"(exit {expected})" in summary.read_text()
+        if setup_error:
+            assert setup_error in run.stderr and setup_error in summary.read_text()
+            assert not report.exists()
             assert not list(runner.glob("arg.*/install"))
         else:
-            assert f"(exit {expected})" in summary.read_text()
             assert report.exists() == (expected != 2)
             if expected == 2:
                 assert "invalid policy" in run.stderr
@@ -111,9 +112,10 @@ def matrix(repo, root, shim, archive, digest, gate):
                for check in report["coverage"] if "locale" in check)
     assert any(finding.get("permission") == "android.permission.CAMERA" for finding in report["findings"])
     check("invalid trusted policy", invalid_policy, incomplete, 2)
-    check("missing trusted policy", no_policy, blocked, 128, has_summary=False)
-    check("unknown candidate", base, "a" * 40, 128, has_summary=False)
-    check("checksum mismatch", base, blocked, 1, checksum="0" * 64, has_summary=False)
+    check("missing trusted policy", no_policy, blocked, 2, setup_error="Trusted baseline policy is unavailable.")
+    check("unknown candidate", base, "a" * 40, 2, setup_error="is unavailable locally.")
+    check("checksum mismatch", base, blocked, 2, checksum="0" * 64,
+          setup_error="Release archive checksum verification failed.")
 
 
 if __name__ == "__main__":
