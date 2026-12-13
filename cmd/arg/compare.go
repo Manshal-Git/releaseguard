@@ -10,6 +10,7 @@ import (
 	"github.com/Manshal-Git/releaseguard/internal/policy"
 	"github.com/Manshal-Git/releaseguard/internal/report"
 	"github.com/Manshal-Git/releaseguard/internal/snapshot"
+	"github.com/Manshal-Git/releaseguard/internal/translation"
 	"github.com/spf13/cobra"
 )
 
@@ -17,7 +18,7 @@ func newCompareCommand(exitCode *int) *cobra.Command {
 	var options compareOptions
 	command := &cobra.Command{
 		Use:   "compare",
-		Short: "Compare source-manifest permissions in two local Git commits",
+		Short: "Compare source permissions and configured translations in two local Git commits",
 		Args:  cobra.NoArgs,
 		RunE: func(command *cobra.Command, _ []string) error {
 			return runCompare(command, options, exitCode)
@@ -79,7 +80,18 @@ func runCompare(command *cobra.Command, options compareOptions, exitCode *int) e
 		}
 	}
 
-	verdict := policy.EvaluatePermissions(comparison, config.Profile == "strict")
+	var translations []translation.Result
+	if settings := config.Translations; settings != nil {
+		roots := make([]string, 0, len(settings.ResourceRoots))
+		for _, root := range settings.ResourceRoots {
+			roots = append(roots, path.Join(module, root))
+		}
+		translations, err = translation.Compare(ctx, base, head, roots, settings.RequiredLocales)
+		if err != nil {
+			return err
+		}
+	}
+	verdict := policy.EvaluateComparison(comparison, config.Profile == "strict", translations)
 	*exitCode = verdict.ExitCode()
 	result := report.Comparison{
 		Base:         base.Commit,
@@ -89,6 +101,7 @@ func runCompare(command *cobra.Command, options compareOptions, exitCode *int) e
 		Profile:      config.Profile,
 		PolicySHA256: config.SHA256,
 		Permissions:  comparison,
+		Translations: translations,
 		Verdict:      verdict,
 	}
 	if options.format == "json" {

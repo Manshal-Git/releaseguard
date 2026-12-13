@@ -8,6 +8,7 @@ import (
 
 	"github.com/Manshal-Git/releaseguard/internal/manifest"
 	"github.com/Manshal-Git/releaseguard/internal/policy"
+	"github.com/Manshal-Git/releaseguard/internal/translation"
 )
 
 type Comparison struct {
@@ -18,6 +19,7 @@ type Comparison struct {
 	Profile      string
 	PolicySHA256 string
 	Permissions  manifest.Comparison
+	Translations []translation.Result
 	Verdict      policy.Verdict
 }
 
@@ -45,6 +47,7 @@ func (result Comparison) WriteText(output io.Writer) error {
 			}
 		}
 	}
+	result.writeTranslationText(&report)
 	fmt.Fprintf(&report, "Verdict: %s\n", result.Verdict)
 	_, err := io.WriteString(output, report.String())
 	return err
@@ -76,6 +79,7 @@ func (result Comparison) WriteJSON(output io.Writer) error {
 		}
 	}
 
+	findings, checks := result.appendTranslationJSON(findings, []coverage{check})
 	encoder := json.NewEncoder(output)
 	encoder.SetIndent("", "  ")
 	return encoder.Encode(jsonComparison{
@@ -86,7 +90,7 @@ func (result Comparison) WriteJSON(output io.Writer) error {
 		Profile:       result.Profile,
 		PolicySHA256:  result.PolicySHA256,
 		Findings:      findings,
-		Coverage:      []coverage{check},
+		Coverage:      checks,
 		Verdict:       result.Verdict,
 	})
 }
@@ -116,16 +120,22 @@ type jsonComparison struct {
 }
 
 type finding struct {
-	RuleID     string   `json:"rule_id"`
-	Permission string   `json:"permission"`
-	Evidence   evidence `json:"evidence"`
+	RuleID        string    `json:"rule_id"`
+	Permission    string    `json:"permission,omitempty"`
+	Locale        string    `json:"locale,omitempty"`
+	ResourceKey   string    `json:"resource_key,omitempty"`
+	BaseLocalized *evidence `json:"base_localized_evidence,omitempty"`
+	Evidence      evidence  `json:"evidence"`
 }
 
 type coverage struct {
-	RuleID string     `json:"rule_id"`
-	Status string     `json:"status"`
-	Path   string     `json:"path"`
-	Issues []evidence `json:"issues,omitempty"`
+	RuleID        string     `json:"rule_id"`
+	Status        string     `json:"status"`
+	Path          string     `json:"path,omitempty"`
+	Locale        string     `json:"locale,omitempty"`
+	ResourceRoots []string   `json:"resource_roots,omitempty"`
+	Scope         string     `json:"scope,omitempty"`
+	Issues        []evidence `json:"issues,omitempty"`
 }
 
 type evidence struct {

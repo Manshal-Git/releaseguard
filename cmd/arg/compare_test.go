@@ -27,6 +27,8 @@ func TestCompareCLI(t *testing.T) {
 	t.Run("incomplete manifest evidence", fixture.testIncomplete)
 	t.Run("invalid inputs", fixture.testInvalid)
 	t.Run("missing objects never fetch", fixture.testLocalObjects)
+	t.Run("translation acceptance", func(t *testing.T) { translationAcceptance(t, binary) })
+	t.Run("translation CLI checks", func(t *testing.T) { translationCLI(t, binary) })
 }
 
 type compareFixture struct {
