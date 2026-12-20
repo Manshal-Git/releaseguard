@@ -20,7 +20,7 @@ Use [the development plan](DEVELOPMENT_PLAN.md) to set the scope and target vers
 - Put the checks needed for a release in CI before Ship. Keep Automate as the phase where we verify and record that the release pipeline worked. Run earlier checkpoint cases alongside new ones.
 - Keep incomplete evidence explicit. In the demo, exit `3` requests manual review. Record new policy and CI decisions in the checkpoint note before relying on them.
 - Check the latest PR result before merging while the private repository lacks enforced branch protection. The release job independently checks PR CI and retests the exact merged revision before publishing.
-- If publishing fails, inspect the failing step, fix the workflow, and use the [merged-PR retry](.github/README.md) to verify and publish the same revision. Record the failed run and the successful retry.
+- If publishing fails, inspect the failing step, fix the workflow, and use the [merged-PR retry](.github/CI.md) to verify and publish the same revision. Record the failed run and the successful retry.
 
 ## Checkpoint note template
 

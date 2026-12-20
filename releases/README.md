@@ -17,4 +17,4 @@ Include one new versioned release note and the matching checkpoint evidence in t
 
 ## CI/CD handoff
 
-Keep shipped checkpoint tests in CI and add smoke coverage for new release behavior before merging. Follow the [CI guide](../.github/README.md) to retry a failed release against the same merge commit. Link the verified commit, tag, release, and passing run in the [evidence index](../evidence/INDEX.md). The [checkpoint workflow](../CHECKPOINT_WORKFLOW.md) defines the full lifecycle.
+Keep shipped checkpoint tests in CI and add smoke coverage for new release behavior before merging. Follow the [CI guide](../.github/CI.md) to retry a failed release against the same merge commit. Link the verified commit, tag, release, and passing run in the [evidence index](../evidence/INDEX.md). The [checkpoint workflow](../CHECKPOINT_WORKFLOW.md) defines the full lifecycle.
