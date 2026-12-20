@@ -31,4 +31,4 @@ Use the [checkpoint workflow](CHECKPOINT_WORKFLOW.md) and its evidence template.
 
 Use the repository skill [`$releaseguard-checkpoint`](.agents/skills/releaseguard-checkpoint/SKILL.md) to start, resume, or check the status of a checkpoint phase.
 
-Follow [the release convention](releases/README.md) for versioned notes and evidence. A merged release PR triggers verification of the exact merge commit before publishing. See [CI and releases](.github/README.md) for retry instructions.
+Follow [the release convention](releases/README.md) for versioned notes and evidence. A merged release PR triggers verification of the exact merge commit before publishing. See [CI and releases](.github/CI.md) for retry instructions.
