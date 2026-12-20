@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="256" viewBox="0 0 1200 256" role="img" aria-labelledby="title description">
+  <title id="title">Android Release Guard</title>
+  <desc id="description">Catch release risks before you publish. Two Git revisions feed into a shield with a terminal prompt.</desc>
+  <defs>
+    <linearGradient id="sky">
+      <stop stop-color="#0b1629"/>
+      <stop offset="1" stop-color="#10333a"/>
+    </linearGradient>
+    <linearGradient id="mint" x2="0.7" y2="1">
+      <stop stop-color="#a3ffcc"/>
+      <stop offset="1" stop-color="#34df9c"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.5" fill="#63ddbd" opacity=".2"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="256" rx="20" fill="url(#sky)"/>
+  <path d="M740 0h440q20 0 20 20v216q0 20-20 20H740Z" fill="url(#dots)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="58" y="118" fill="#f2f8ff" font-size="64" font-weight="700" letter-spacing="-2">Android Release Guard</text>
+    <text x="61" y="175" fill="#a5f4d3" font-size="32">Catch release risks before you publish.</text>
+  </g>
+  <g fill="none" stroke="#58cfa8" stroke-width="4">
+    <path d="M796 83h58c40 0 36 45 76 45h240M820 173h34c40 0 36-45 76-45" opacity=".65"/>
+    <g fill="#102b37">
+      <circle cx="796" cy="83" r="9"/>
+      <circle cx="820" cy="173" r="9"/>
+      <circle cx="1140" cy="128" r="9"/>
+    </g>
+  </g>
+  <path d="M1000 34l78 29v54q0 66-78 105-78-39-78-105V63Z" fill="#0a2331" stroke="url(#mint)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M968 100l25 24-25 24m41 0h27" fill="none" stroke="#78f7b8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
